@@ -1,0 +1,129 @@
+# ============================================================
+# configs/training_config.yaml — Power Native Fine-Tuning
+# Platform : Lightning AI (testing) → Azure A100 (production)
+# Model    : Qwen2.5-Coder-7B-Instruct (8-bit)
+# Benchmark: Claude Sonnet 4.6 (Anthropic API)
+#
+# ONLY change values marked ← CHANGE THIS
+# ============================================================
+
+seed: 42
+data_seed: 42
+
+# ── Data ──────────────────────────────────────────────────────────────────────
+data:
+  # GitHub: set enabled=false when repo is cloned locally (Lightning AI)
+  github:
+    enabled: false                          # ← true = GitHub API  |  false = cloned repo
+    repo_url: "https://github.com/Vsravanthi02/pbi_dataset"
+    branch: "main"
+    base_path: "new_pipeline_output_without_description/pipeline_output"
+
+  local:
+    # When github.enabled=false, set raw_dir to the cloned pipeline_output path
+    # Lightning AI example: /teamspace/studios/this_studio/pbi_dataset/new_pipeline_output_without_description/pipeline_output
+    raw_dir: "data/raw"                     # ← CHANGE to cloned repo path on Lightning AI
+    docs_dir: "data/docs"
+    processed_dir: "data/processed"
+    schemas_dir: "data/schemas"             # local schema JSONL (d3, dax_svg, python, r, vega, vegalite)
+
+  # Schema PDFs bundled with the project (in data/docs/)
+  schema_pdf_sources:
+    - "d3_syntax_reference.pdf"
+    - "dax_svg_syntax_reference.pdf"
+    - "Python Syntax.pdf"
+    - "R Syntax.pdf"
+    - "vega_syntax_reference.pdf"
+    - "vega_lite_syntax_reference.pdf"
+
+  pdf_sources: []                           # add dax_reference.pdf etc. if available
+  pdf_chunk_tokens: 512
+  pdf_chunk_overlap: 64
+
+  confidence_threshold: 0.7
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+
+# ── Tokenization ──────────────────────────────────────────────────────────────
+tokenization:
+  max_length: 4096
+  truncation: true
+  padding: false
+  log_token_stats: true
+
+# ── Model ─────────────────────────────────────────────────────────────────────
+model:
+  source: "huggingface"                     # ← "huggingface" for Lightning AI / "azure_blob" for production
+  hf_model_id: "Qwen/Qwen2.5-Coder-7B-Instruct"
+  load_in_8bit: true                        # 8-bit (Q8_0 equivalent via bitsandbytes)
+  load_in_4bit: false
+  dtype: "bfloat16"
+  max_seq_length: 4096
+
+  azure_blob:
+    account_name: "<your-storage-account>"  # ← CHANGE for Azure
+    container_name: "<your-container>"       # ← CHANGE for Azure
+    model_blob_prefix: "models/qwen25-coder-7b-instruct/"
+    local_download_dir: "model_cache/"
+
+# ── LoRA ──────────────────────────────────────────────────────────────────────
+lora:
+  r: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  bias: "none"
+  target_modules: ["q_proj","k_proj","v_proj","o_proj","gate_proj","up_proj","down_proj"]
+  use_gradient_checkpointing: "unsloth"
+
+# ── Training ──────────────────────────────────────────────────────────────────
+training:
+  output_dir: "outputs/checkpoints"
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  num_train_epochs: 3
+  learning_rate: 1.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.03
+  weight_decay: 0.001
+  max_grad_norm: 1.0
+  bf16: true
+  tf32: true
+  gradient_checkpointing: true
+  save_steps: 500
+  save_total_limit: 3
+  logging_steps: 25
+  evaluation_strategy: "epoch"
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  report_to: "mlflow"
+  seed: 42
+  data_seed: 42
+  dataloader_num_workers: 4
+  remove_unused_columns: false
+  early_stopping_patience: 3
+
+# ── Output ────────────────────────────────────────────────────────────────────
+output:
+  lora_adapter_dir: "outputs/lora_adapter"
+  results_dir: "outputs/results"
+
+# ── MLflow ────────────────────────────────────────────────────────────────────
+mlflow:
+  experiment_name: "powernative-qwen25-finetune"
+  run_name: "qwen25-coder-7b-qlora-r32-v1"
+
+# ── Evaluation ────────────────────────────────────────────────────────────────
+evaluation:
+  run_baseline: true
+  run_benchmark: true
+  benchmark_model: "claude-sonnet-4-6"
+  benchmark_max_samples: 10                # use all 10 benchmark prompts
+  ragas_enabled: true                      # RAGAS scored by Claude Sonnet 4.6
+  perplexity_enabled: false                # requires FP16 model — enable on A100
+  metrics: ["pass_at_k", "codebleu", "exact_match", "bertscore", "precision_recall_f1", "ragas"]
+
+# ── Prompt ────────────────────────────────────────────────────────────────────
+prompt:
+  version: "v1"
+  system_prompt: "You are a Power BI engineering assistant. Answer precisely and only with what is asked. Do not add explanatory prose unless the task explicitly requires it."

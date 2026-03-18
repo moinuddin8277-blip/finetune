@@ -1,0 +1,16 @@
+# configs/eval_decoding.yaml — FROZEN evaluation decoding policy
+# ANY change requires a fresh baseline re-run.
+# Pass@1 uses temperature=0.0 (deterministic)
+# Pass@5/10 uses temperature=0.7 (diverse sampling)
+temperature: 0.0
+top_p: 1.0
+max_new_tokens: 512
+do_sample: false
+stop_tokens: ["<|im_end|>", "</s>"]
+inference_engine: "huggingface_transformers"
+policy_version: "v1"
+
+# Pass@k sampling config (used when k > 1)
+pass_k_temperature: 0.7
+pass_k_top_p: 0.95
+pass_k_values: [1, 5, 10]

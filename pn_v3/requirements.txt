@@ -1,0 +1,69 @@
+# ============================================================
+# requirements.txt — Power Native v3
+# Platform: Lightning AI (testing) → Azure A100 (production)
+# ============================================================
+
+# ── GPU / Compute ──────────────────────────────────────────
+torch>=2.4,<3.0
+
+# ── Unsloth (Linux + CUDA only) ────────────────────────────
+unsloth[colab-new]
+
+# ── Core Training Stack ────────────────────────────────────
+transformers>=4.51.3,<4.57.0
+trl>=0.9.0,<0.13.0
+peft>=0.13.0,<0.15.0
+bitsandbytes>=0.45.5,!=0.46.0,!=0.48.0
+accelerate>=0.34.0,<0.40.0
+datasets>=2.19.0,<3.0
+sentencepiece>=0.1.99
+huggingface_hub>=0.24.0,<0.30.0
+safetensors>=0.4.3
+tokenizers>=0.19.1
+
+# ── MLflow + Azure ─────────────────────────────────────────
+mlflow>=2.13,<3.0
+azureml-mlflow>=1.18
+azureml-core>=1.54
+
+# ── Anthropic (Claude Sonnet 4.6 benchmark + RAGAS judge) ──
+anthropic>=0.28.0
+
+# ── RAGAS evaluation framework ─────────────────────────────
+ragas>=0.1.21
+langchain>=0.2.0
+langchain-anthropic>=0.1.0
+
+# ── Evaluation Metrics ─────────────────────────────────────
+evaluate>=0.4.0
+codebleu>=0.6.0
+sacrebleu>=2.4.0
+bert-score>=0.3.13
+scikit-learn>=1.4.0
+scipy>=1.13.0
+rouge-score>=0.1.2
+
+# ── DAX/M-Query Parsing ────────────────────────────────────
+pyparsing>=3.1.0           # DAX AST parser (NOT sqlglot for DAX)
+sqlglot>=23.0.0            # M-Query TSQL validation ONLY
+
+# ── PDF + GitHub + Data ────────────────────────────────────
+pypdf>=4.0
+requests>=2.31
+gitpython>=3.1
+pandas>=2.0,<3.0
+pyarrow>=14.0
+jsonschema>=4.22.0
+chardet>=5.2.0
+tqdm>=4.66.0
+pyyaml>=6.0
+python-dotenv>=1.0.0
+numpy>=1.24,<2.0
+orjson>=3.10.0
+
+# ── Hardware Telemetry ─────────────────────────────────────
+pynvml>=11.5
+psutil>=5.9
+
+# ── CLI Display ────────────────────────────────────────────
+rich>=13.0
